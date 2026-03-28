@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee Directory</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+<body>
+
+<div class="container">
+    <h3>Employee Directory</h3>
+    <hr>
+
+    <form th:action="@{/employees/showEmployeeForm}" method="post">
+        <button type="submit"
+                class="btn btn-primary mb-3"
+                name="employeeId" th:value="0">
+            Add New Employee
+        </button>
+    </form>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Email</th>
+                <th>Functions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="employee : ${employees}">
+                <td th:text="${employee.firstName}"></td>
+                <td th:text="${employee.lastName}"></td>
+                <td th:text="${employee.email}"></td>
+                <td>
+                    <div style="display: flex; justify-content: space-around;">
+                        <form th:action="@{/employees/showEmployeeForm}" method="post">
+                            <button type="submit" name="employeeId"
+                                    th:value="${employee.id}"
+                                    class="btn btn-info btn-sm">
+                                Update
+                            </button>
+                        </form>
+
+                        <form th:action="@{/employees/delete}" method="post">
+                            <button type="submit" name="employeeId"
+                                    th:value="${employee.id}"
+                                    class="btn btn-danger btn-sm"
+                                    onclick="return confirm('Are you sure you want to delete this employee?');">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

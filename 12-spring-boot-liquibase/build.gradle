@@ -1,0 +1,73 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.3.5'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.liquibase.gradle' version '2.2.0'
+}
+
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+description = 'Demo project for Spring Boot'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // ✅ Spring Boot core
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+    // ✅ Liquibase runtime (Spring Boot)
+    implementation 'org.liquibase:liquibase-core'
+
+    // ✅ Databases
+    implementation 'com.h2database:h2:2.2.224'     // for testing
+    runtimeOnly 'com.mysql:mysql-connector-j:8.3.0' // for production
+
+    // ✅ Devtools
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+    // ✅ Test
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    // ✅ Liquibase CLI runtime (Gradle tasks)
+    liquibaseRuntime 'org.liquibase:liquibase-core'
+    liquibaseRuntime 'info.picocli:picocli:4.7.5'
+    liquibaseRuntime 'com.h2database:h2:2.2.224'
+    liquibaseRuntime 'mysql:mysql-connector-java:8.0.33'
+}
+
+liquibase {
+    activities {
+        mysql {
+            changelogFile 'db/changelog/db-changelog.xml'
+            url 'jdbc:mysql://localhost:3306/dating?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC'
+            username 'webuser'
+            password 'aSecretPass'
+            driver 'com.mysql.cj.jdbc.Driver'
+
+            liquibaseSchemaName 'dating'
+            databaseChangeLogTableName 'databasechangelog'
+            databaseChangeLogLockTableName 'databasechangeloglock'
+
+            // ✅ Dùng API mới thay vì buildDir (không deprecated)
+            classpath "${layout.buildDirectory.get().asFile}/classes/java/main;${layout.buildDirectory.get().asFile}/resources/main"
+
+            duplicateFileMode 'WARN'
+        }
+    }
+    runList = 'mysql'
+}
+
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
